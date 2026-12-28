@@ -13,14 +13,18 @@
     body { background:var(--bg); color:var(--text); padding-bottom:80px; }
     header { position:sticky; top:0; background:#0f1117; border-bottom:1px solid var(--border); padding:10px; z-index:10; }
     .nav { display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:6px; max-width:800px; margin:0 auto; }
-    .nav button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 4px; border-radius:10px; font-weight:700; font-size:13px; }
+    .nav button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 4px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
     .nav button.active { background:var(--btn); color:#fff; border-color:var(--btn); }
+    .subnav { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:6px; margin-bottom:24px; }
+    .subnav button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:9px 4px; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer; transition:0.15s; }
+    .subnav button.active { background:#242836; color:#fff; border-color:var(--btn); box-shadow:0 0 0 1px var(--btn); }
     main { max-width:800px; margin:0 auto; padding:16px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; }
     .cover { height:95px; background:#242836; display:flex; align-items:center; justify-content:center; font-size:40px; }
     .info { padding:10px; }
     .badge { background:rgba(108,92,231,0.3); color:#a29bfe; font-size:10px; padding:2px 6px; border-radius:5px; }
+    .badge-pc { background:rgba(0,184,148,0.25); color:#55efc4; font-size:10px; padding:2px 6px; border-radius:5px; margin-left:4px; }
     .bottom { position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--card); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; z-index:20; }
     .plus { width:54px; height:54px; border-radius:50%; background:var(--btn); color:#fff; border:none; font-size:30px; transform:translateY(-8px); cursor:pointer; }
     .acc { position:absolute; right:14px; background:#242836; color:#fff; border:1px solid var(--border); padding:8px 12px; border-radius:18px; font-size:12px; font-weight:700; cursor:pointer; }
@@ -29,7 +33,7 @@
     .btn { background:var(--card); color:#fff; border:1px solid var(--border); padding:10px 14px; border-radius:10px; font-weight:600; margin-bottom:10px; cursor:pointer; }
     .btn-green { display:block; width:100%; background:var(--green); color:#fff; border:none; padding:14px; border-radius:12px; font-size:16px; font-weight:700; text-align:center; margin:10px 0; cursor:pointer; }
     .btn-pwa { display:block; width:100%; background:var(--btn); color:#fff; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:700; text-align:center; margin-bottom:10px; cursor:pointer; }
-    input, textarea { width:100%; padding:12px; border-radius:10px; background:var(--card); border:1px solid var(--border); color:#fff; margin-bottom:12px; font-size:15px; }
+    input, textarea, select { width:100%; padding:12px; border-radius:10px; background:var(--card); border:1px solid var(--border); color:#fff; margin-bottom:12px; font-size:15px; }
     iframe { width:100%; height:380px; border:1px solid var(--border); border-radius:12px; background:#000; }
     .box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-top:16px; }
     .votes { display:flex; gap:10px; margin-top:12px; }
@@ -64,6 +68,12 @@
     <input id="g-title" placeholder="Название игры" />
     <textarea id="g-desc" placeholder="Описание игры"></textarea>
     <input id="g-emoji" value="🍉" placeholder="Эмодзи обложки" />
+    <div id="g-plat-box" style="display:none;">
+      <select id="g-plat">
+        <option value="both">📱💻 ПК-телефон (подходит для всех)</option>
+        <option value="pc">🖥️ ПК (сильная игра только для ПК)</option>
+      </select>
+    </div>
     <input type="file" id="g-file" accept=".html,.htm" />
     <button class="btn-green" id="g-btn" onclick="addGame()">Опубликовать</button>
   </div>
@@ -82,7 +92,11 @@
     const OWNER_EMAIL = 'vanapopovic385@gmail.com';
     const URL_DB = ['https://', 'xcsnakofbwhckrqrzvma', '.supabase.co'].join('');
     const KEY_DB = 'sb_publishable_EZ8FYBzc2iSaq39CesMDCQ_ju1UcW2T';
-    let db = null, user = null, prof = null, games = [], profs = [], myVotes = {}, tab = 'all', isReg = false;
+    let db = null, user = null, prof = null, games = [], profs = [], myVotes = {}, tab = 'all', vexSub = 'all', isReg = false;
+
+    function isVexoraAdmin() {
+      return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
+    }
 
     const s = document.createElement('script');
     s.src = ['https://', 'cdn.jsdelivr.net', '/npm/@supabase/supabase-js@2'].join('');
@@ -115,20 +129,43 @@
       }
       draw();
     }
-
     function setTab(t) {
       tab = t;
       ['all','vex','src'].forEach(x => document.getElementById('t-'+x).classList.remove('active'));
       document.getElementById('t-'+t).classList.add('active');
       draw();
     }
+
+    function setVexSub(sub) {
+      vexSub = sub;
+      draw();
+    }
+
     function draw() {
       const app = document.getElementById('app');
       if (tab === 'all') {
         app.innerHTML = `<h3>🎮 Все игры (${games.length})</h3>` + (games.length ? `<div class="grid">${games.map(card).join('')}</div>` : `<p style="color:#9aa0b4;margin-top:15px;">Пока пусто. Нажми <b>+</b> внизу!</p>`);
       } else if (tab === 'vex') {
-        const vg = games.filter(x => x.is_vexora);
-        app.innerHTML = `<h3>⚡ Игры VEXORA (${vg.length})</h3>` + (vg.length ? `<div class="grid">${vg.map(card).join('')}</div>` : `<p style="color:#9aa0b4;margin-top:15px;">Игр от VEXORA пока нет.</p>`);
+        let vg = games.filter(x => x.is_vexora);
+        let sectionTitle = '⚡ Все игры VEXORA';
+        
+        if (vexSub === 'both') {
+          vg = vg.filter(x => (x.platform || 'both') === 'both');
+          sectionTitle = '📱💻 Игры VEXORA (ПК и телефон)';
+        } else if (vexSub === 'pc') {
+          vg = vg.filter(x => x.platform === 'pc');
+          sectionTitle = '🖥️ Игры VEXORA (Только ПК)';
+        }
+
+        const subNavHtml = `
+          <div class="subnav">
+            <button class="${vexSub==='all'?'active':''}" onclick="setVexSub('all')">🎮 Игры</button>
+            <button class="${vexSub==='both'?'active':''}" onclick="setVexSub('both')">📱💻 ПК-телефон</button>
+            <button class="${vexSub==='pc'?'active':''}" onclick="setVexSub('pc')">🖥️ ПК</button>
+          </div>
+        `;
+
+        app.innerHTML = subNavHtml + `<div style="margin-top:12px;"><h3>${sectionTitle} (${vg.length})</h3>` + (vg.length ? `<div class="grid">${vg.map(card).join('')}</div>` : `<p style="color:#9aa0b4;margin-top:15px;">В этом разделе игр пока нет.</p>`) + `</div>`;
       } else {
         app.innerHTML = `<input placeholder="Название игры или ник..." oninput="search(this.value)" /><div id="s-res"></div>`;
         search('');
@@ -136,7 +173,8 @@
     }
 
     function card(g) {
-      return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${g.emoji||'🕹️'}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
+      const platBadge = (g.is_vexora && g.platform === 'pc') ? `<span class="badge-pc">🖥️ ПК</span>` : '';
+      return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${g.emoji||'🕹️'}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
     }
 
     function search(q) {
@@ -247,7 +285,14 @@
       closeM('m-prof'); draw();
     }
 
-    function openAdd() { if (!user) return openM('m-auth'); openM('m-add'); }
+    function openAdd() {
+      if (!user) return openM('m-auth');
+      const admin = isVexoraAdmin();
+      document.getElementById('g-plat-box').style.display = admin ? 'block' : 'none';
+      if (!admin) document.getElementById('g-plat').value = 'both';
+      openM('m-add');
+    }
+
     function openAcc() { if (!user) return openM('m-auth'); showProf(user.id); }
     function openM(id) { document.getElementById(id).classList.add('open'); }
     function closeM(id) { document.getElementById(id).classList.remove('open'); }
@@ -294,6 +339,8 @@
       const title = document.getElementById('g-title').value.trim();
       const description = document.getElementById('g-desc').value.trim();
       const emoji = document.getElementById('g-emoji').value.trim() || '🕹️';
+      const admin = isVexoraAdmin();
+      const platform = admin ? document.getElementById('g-plat').value : 'both';
       const file = document.getElementById('g-file').files[0];
       if (!title || !file) return alert('Введи название и выбери .html файл!');
       const btn = document.getElementById('g-btn');
@@ -304,7 +351,8 @@
       const { data: u } = db.storage.from('game-files').getPublicUrl(path);
       const { error: e2 } = await db.from('games').insert({
         title, description, emoji, html_url: u.publicUrl,
-        author_id: user.id, author_name: prof.username, is_vexora: prof.is_vexora
+        author_id: user.id, author_name: prof.username, is_vexora: admin,
+        platform
       });
       btn.textContent = 'Опубликовать'; btn.disabled = false;
       if (e2) return alert(e2.message);
