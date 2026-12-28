@@ -71,6 +71,7 @@
     <div id="g-plat-box" style="display:none;">
       <select id="g-plat">
         <option value="both">📱💻 ПК-телефон (подходит для всех)</option>
+        <option value="phone">📱 Только телефон</option>
         <option value="pc">🖥️ ПК (сильная игра только для ПК)</option>
       </select>
     </div>
@@ -150,7 +151,7 @@
         let sectionTitle = '⚡ Все игры VEXORA';
         
         if (vexSub === 'both') {
-          vg = vg.filter(x => (x.platform || 'both') === 'both');
+          vg = vg.filter(x => (x.platform || 'both') === 'both' || x.platform === 'phone');
           sectionTitle = '📱💻 Игры VEXORA (ПК и телефон)';
         } else if (vexSub === 'pc') {
           vg = vg.filter(x => x.platform === 'pc');
@@ -173,7 +174,8 @@
     }
 
     function card(g) {
-      const platBadge = (g.is_vexora && g.platform === 'pc') ? `<span class="badge-pc">🖥️ ПК</span>` : '';
+      const platBadge = (g.is_vexora && g.platform === 'pc') ? `<span class="badge-pc">🖥️ ПК</span>` :
+                        (g.is_vexora && g.platform === 'phone') ? `<span class="badge-pc">📱 Телефон</span>` : '';
       return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${g.emoji||'🕹️'}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
     }
 
