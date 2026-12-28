@@ -2,10 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEXORA — Игры</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title id="page-title">VEXORA — Игры</title>
+  <link id="app-icon" rel="apple-touch-icon" href="" />
   <style>
-    :root { --bg:#0f1117; --card:#1a1d27; --btn:#6c5ce7; --green:#00b894; --text:#fff; --muted:#9aa0b4; --border:#2d3244; }
+    :root { --bg:#0f1117; --card:#1a1d27; --btn:#6c5ce7; --green:#00b894; --red:#ff7675; --text:#fff; --muted:#9aa0b4; --border:#2d3244; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
     body { background:var(--bg); color:var(--text); padding-bottom:80px; }
     header { position:sticky; top:0; background:#0f1117; border-bottom:1px solid var(--border); padding:10px; z-index:10; }
@@ -14,22 +17,26 @@
     .nav button.active { background:var(--btn); color:#fff; border-color:var(--btn); }
     main { max-width:800px; margin:0 auto; padding:16px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; }
     .cover { height:95px; background:#242836; display:flex; align-items:center; justify-content:center; font-size:40px; }
     .info { padding:10px; }
     .badge { background:rgba(108,92,231,0.3); color:#a29bfe; font-size:10px; padding:2px 6px; border-radius:5px; }
     .bottom { position:fixed; bottom:0; left:0; right:0; height:64px; background:var(--card); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:center; z-index:20; }
-    .plus { width:54px; height:54px; border-radius:50%; background:var(--btn); color:#fff; border:none; font-size:30px; transform:translateY(-8px); }
-    .acc { position:absolute; right:14px; background:#242836; color:#fff; border:1px solid var(--border); padding:8px 12px; border-radius:18px; font-size:12px; font-weight:700; }
+    .plus { width:54px; height:54px; border-radius:50%; background:var(--btn); color:#fff; border:none; font-size:30px; transform:translateY(-8px); cursor:pointer; }
+    .acc { position:absolute; right:14px; background:#242836; color:#fff; border:1px solid var(--border); padding:8px 12px; border-radius:18px; font-size:12px; font-weight:700; cursor:pointer; }
     .modal { display:none; position:fixed; inset:0; background:var(--bg); z-index:50; overflow-y:auto; padding:16px; }
     .modal.open { display:block; }
-    .btn { background:var(--card); color:#fff; border:1px solid var(--border); padding:10px 14px; border-radius:10px; font-weight:600; margin-bottom:12px; }
-    .btn-green { display:block; width:100%; background:var(--green); color:#fff; border:none; padding:14px; border-radius:12px; font-size:16px; font-weight:700; text-align:center; text-decoration:none; margin:12px 0; cursor:pointer; }
+    .btn { background:var(--card); color:#fff; border:1px solid var(--border); padding:10px 14px; border-radius:10px; font-weight:600; margin-bottom:10px; cursor:pointer; }
+    .btn-green { display:block; width:100%; background:var(--green); color:#fff; border:none; padding:14px; border-radius:12px; font-size:16px; font-weight:700; text-align:center; margin:10px 0; cursor:pointer; }
+    .btn-pwa { display:block; width:100%; background:var(--btn); color:#fff; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:700; text-align:center; margin-bottom:10px; cursor:pointer; }
     input, textarea { width:100%; padding:12px; border-radius:10px; background:var(--card); border:1px solid var(--border); color:#fff; margin-bottom:12px; font-size:15px; }
     iframe { width:100%; height:380px; border:1px solid var(--border); border-radius:12px; background:#000; }
     .box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-top:16px; }
     .votes { display:flex; gap:10px; margin-top:12px; }
-    .votes button { flex:1; padding:10px; border-radius:10px; background:#242836; color:#fff; border:1px solid var(--border); font-weight:700; }
+    .votes button { flex:1; padding:10px; border-radius:10px; background:#242836; color:#fff; border:1px solid var(--border); font-weight:700; cursor:pointer; }
+    .votes button.voted-like { border-color:var(--green); color:var(--green); }
+    .votes button.voted-dislike { border-color:var(--red); color:var(--red); }
+    .pwa-tip { background:#242836; border:1px solid var(--btn); border-radius:12px; padding:14px; margin-bottom:12px; font-size:14px; line-height:1.4; display:none; }
   </style>
 </head>
 <body>
@@ -56,7 +63,7 @@
     <h2 style="margin-bottom:12px;">➕ Новая игра</h2>
     <input id="g-title" placeholder="Название игры" />
     <textarea id="g-desc" placeholder="Описание игры"></textarea>
-    <input id="g-emoji" value="🍉" placeholder="Эмодзи" />
+    <input id="g-emoji" value="🍉" placeholder="Эмодзи обложки" />
     <input type="file" id="g-file" accept=".html,.htm" />
     <button class="btn-green" id="g-btn" onclick="addGame()">Опубликовать</button>
   </div>
@@ -64,7 +71,7 @@
   <div class="modal" id="m-auth">
     <button class="btn" onclick="closeM('m-auth')">← Назад</button>
     <h2 id="a-head" style="margin-bottom:12px;">👤 Вход</h2>
-    <input id="a-name" placeholder="Никнейм (пиши VEXORA для создателя)" style="display:none;" />
+    <input id="a-name" placeholder="Придумай уникальный никнейм" style="display:none;" />
     <input id="a-mail" type="email" placeholder="Почта (Email)" />
     <input id="a-pass" type="password" placeholder="Пароль (от 6 символов)" />
     <button class="btn-green" id="a-sub" onclick="doAuth()">Войти</button>
@@ -72,9 +79,10 @@
   </div>
 
   <script>
+    const OWNER_EMAIL = 'vanapopovic385@gmail.com';
     const URL_DB = ['https://', 'xcsnakofbwhckrqrzvma', '.supabase.co'].join('');
     const KEY_DB = 'sb_publishable_EZ8FYBzc2iSaq39CesMDCQ_ju1UcW2T';
-    let db = null, user = null, prof = null, games = [], profs = [], tab = 'all', isReg = false;
+    let db = null, user = null, prof = null, games = [], profs = [], myVotes = {}, tab = 'all', isReg = false;
 
     const s = document.createElement('script');
     s.src = ['https://', 'cdn.jsdelivr.net', '/npm/@supabase/supabase-js@2'].join('');
@@ -83,18 +91,28 @@
     document.head.appendChild(s);
 
     async function init() {
-      db = window.supabase.createClient(URL_DB, KEY_DB, { auth: { persistSession: false } });
+      db = window.supabase.createClient(URL_DB, KEY_DB, { auth: { persistSession: true } });
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        user = session.user;
+        const { data: p } = await db.from('profiles').select('*').eq('id', user.id).single();
+        if (p) { prof = p; document.getElementById('uname').textContent = prof.username; }
+      }
       await refresh();
+      const params = new URLSearchParams(location.search);
+      if (params.get('play')) showGame(params.get('play'), true);
     }
 
     async function refresh() {
       const { data: g, error: e1 } = await db.from('games').select('*').order('created_at', { ascending: false });
       const { data: p } = await db.from('profiles').select('*');
-      if (e1) {
-        document.getElementById('app').innerHTML = '<p style="color:#ff7675;padding:20px;">Ошибка базы: ' + e1.message + '</p>';
-        return;
-      }
+      if (e1) { document.getElementById('app').innerHTML = '<p style="color:#ff7675;padding:20px;">Ошибка базы: ' + e1.message + '</p>'; return; }
       games = g || []; profs = p || [];
+      if (user) {
+        const { data: v } = await db.from('game_votes').select('*').eq('user_id', user.id);
+        myVotes = {};
+        (v || []).forEach(x => myVotes[x.game_id] = x.vote_type);
+      }
       draw();
     }
 
@@ -125,27 +143,44 @@
       q = q.trim().toLowerCase();
       const u = q ? profs.filter(x => x.username.toLowerCase().includes(q)) : [];
       const g = games.filter(x => x.title.toLowerCase().includes(q));
-      let h = u.map(x => `<div class="box" onclick="showProf('${x.id}')" style="display:flex;justify-content:space-between;"><b>👤 ${x.username}</b><span>→</span></div>`).join('');
+      let h = u.map(x => `<div class="box" onclick="showProf('${x.id}')" style="display:flex;justify-content:space-between;cursor:pointer;"><b>👤 ${x.username} ${x.is_vexora?'⚡':''}</b><span>→</span></div>`).join('');
       h += `<div class="grid">${g.map(card).join('')}</div>`;
       document.getElementById('s-res').innerHTML = h;
     }
 
-    async function showGame(id) {
+    function setPwaMeta(g) {
+      document.getElementById('page-title').textContent = g.title;
+      const svg = `<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#1a1d27"/><text x="50" y="68" font-size="56" text-anchor="middle">${g.emoji||'🕹️'}</text></svg>`;
+      document.getElementById('app-icon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      history.replaceState(null, '', '?play=' + g.id);
+    }
+
+    async function showGame(id, autoFull = false) {
       const g = games.find(x => x.id === id);
+      if (!g) return;
+      setPwaMeta(g);
+      const v = myVotes[id];
       const m = document.getElementById('m-game');
-      m.innerHTML = `<button class="btn" onclick="closeM('m-game')">← Назад</button>
+      m.innerHTML = `<button class="btn" onclick="history.replaceState(null,'',location.pathname);document.getElementById('page-title').textContent='VEXORA — Игры';closeM('m-game')">← Назад</button>
         <h2 style="margin-bottom:10px;">${g.emoji||'🕹️'} ${g.title}</h2>
         <div id="ifr-box" style="height:380px;background:#000;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#9aa0b4;">Загрузка игры...</div>
-        <button class="btn-green" id="dl-btn">⬇ Скачать игру (.html)</button>
+        <button class="btn-pwa" onclick="document.getElementById('pwa-tip').style.display='block'">📲 Установить как приложение на телефон</button>
+        <div class="pwa-tip" id="pwa-tip">
+          <b>Как добавить «${g.title}» на рабочий стол:</b><br>
+          1. Нажми внизу экрана Safari кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх ⬆️).<br>
+          2. Пролистай вниз и нажми <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.<br>
+          Игра появится на рабочем столе как отдельное приложение с иконкой <b>${g.emoji||'🕹️'}</b>!
+        </div>
+        <button class="btn-green" id="dl-btn">⬇ Скачать файл игры (.html)</button>
         <button class="btn" style="width:100%;" onclick="document.getElementById('ifr')?.requestFullscreen()">⛶ На весь экран</button>
         <p style="color:#9aa0b4;">${g.description||''}</p>
         <div class="box">
-          <div style="display:flex;justify-content:space-between;align-items:center;" onclick="closeM('m-game');showProf('${g.author_id}')">
-            <b>👤 Создатель: ${g.author_name}</b><span style="color:#a29bfe;">Все игры →</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="closeM('m-game');showProf('${g.author_id}')">
+            <b>👤 Создатель: ${g.author_name} ${g.is_vexora?'⚡':''}</b><span style="color:#a29bfe;">Все игры →</span>
           </div>
           <div class="votes">
-            <button onclick="vote('${g.id}','likes')">👍 Лайк (${g.likes||0})</button>
-            <button onclick="vote('${g.id}','dislikes')">👎 Дизлайк (${g.dislikes||0})</button>
+            <button class="${v==='like'?'voted-like':''}" onclick="vote('${g.id}','like')">👍 Лайк (${g.likes||0})</button>
+            <button class="${v==='dislike'?'voted-dislike':''}" onclick="vote('${g.id}','dislike')">👎 Дизлайк (${g.dislikes||0})</button>
           </div>
         </div>`;
       m.classList.add('open');
@@ -155,7 +190,9 @@
       const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
       const blobUrl = URL.createObjectURL(blob);
 
-      document.getElementById('ifr-box').outerHTML = `<iframe id="ifr" src="${blobUrl}" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>`;
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const frameStyle = (autoFull && isStandalone) ? 'position:fixed;inset:0;width:100vw;height:100vh;z-index:999;border:none;' : '';
+      document.getElementById('ifr-box').outerHTML = `<iframe id="ifr" style="${frameStyle}" src="${blobUrl}" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>`;
 
       document.getElementById('dl-btn').onclick = () => {
         const dlBlob = new Blob([code], { type: 'application/octet-stream' });
@@ -165,21 +202,49 @@
         a.click();
       };
     }
-
-    async function vote(id, f) {
+    async function vote(id, type) {
+      if (!user) { alert('Войди в аккаунт, чтобы поставить оценку!'); return openM('m-auth'); }
       const g = games.find(x => x.id === id);
-      await db.from('games').update({ [f]: (g[f]||0) + 1 }).eq('id', id);
+      const prev = myVotes[id];
+      let likes = g.likes || 0, dislikes = g.dislikes || 0;
+
+      if (prev === type) {
+        await db.from('game_votes').delete().eq('user_id', user.id).eq('game_id', id);
+        if (type === 'like') likes = Math.max(0, likes - 1);
+        else dislikes = Math.max(0, dislikes - 1);
+        delete myVotes[id];
+      } else {
+        await db.from('game_votes').upsert({ user_id: user.id, game_id: id, vote_type: type });
+        if (prev === 'like') likes = Math.max(0, likes - 1);
+        if (prev === 'dislike') dislikes = Math.max(0, dislikes - 1);
+        if (type === 'like') likes++;
+        else dislikes++;
+        myVotes[id] = type;
+      }
+
+      await db.from('games').update({ likes, dislikes }).eq('id', id);
       await refresh(); showGame(id);
     }
 
     function showProf(uid) {
       const u = profs.find(x => x.id === uid) || { username: 'Создатель' };
       const ug = games.filter(x => x.author_id === uid);
+      const isMe = user && user.id === uid;
       const m = document.getElementById('m-prof');
       m.innerHTML = `<button class="btn" onclick="closeM('m-prof')">← Назад</button>
-        <h2>👤 ${u.username} ${u.is_vexora?'⚡':''}</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2>👤 ${u.username} ${u.is_vexora?'⚡':''}</h2>
+          ${isMe ? '<button class="btn" style="margin:0;color:#ff7675;" onclick="logout()">Выйти</button>' : ''}
+        </div>
         <div class="grid">${ug.map(x => `<div onclick="closeM('m-prof')">${card(x)}</div>`).join('')}</div>`;
       m.classList.add('open');
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      user = null; prof = null; myVotes = {};
+      document.getElementById('uname').textContent = 'Войти';
+      closeM('m-prof'); draw();
     }
 
     function openAdd() { if (!user) return openM('m-auth'); openM('m-add'); }
@@ -202,11 +267,18 @@
       if (!email || !password) return alert('Введи почту и пароль!');
       if (isReg) {
         if (!username) return alert('Введи никнейм!');
+        const isOwner = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+        if (!isOwner && username.toLowerCase().includes('vexora')) {
+          return alert('Этот никнейм зарезервирован администрацией!');
+        }
+        const { data: existing } = await db.from('profiles').select('id').ilike('username', username);
+        if (existing && existing.length > 0) {
+          return alert('Этот никнейм уже занят! Придумай другой.');
+        }
         const { data, error } = await db.auth.signUp({ email, password });
         if (error) return alert(error.message);
-        const isV = username.toUpperCase() === 'VEXORA';
-        await db.from('profiles').insert({ id: data.user.id, username, is_vexora: isV });
-        user = data.user; prof = { username, is_vexora: isV };
+        await db.from('profiles').insert({ id: data.user.id, username, is_vexora: isOwner });
+        user = data.user; prof = { username, is_vexora: isOwner };
       } else {
         const { data, error } = await db.auth.signInWithPassword({ email, password });
         if (error) return alert(error.message);
