@@ -4,16 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEXORA — Игровая платформа</title>
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
-      --bg: #0f1117; --surface: #1a1d27; --surface-hover: #242836;
+      --bg: #0f1117; --surface: #1a1d27; --hover: #242836;
       --primary: #6c5ce7; --green: #00b894; --red: #ff7675;
       --text: #f5f6fa; --muted: #9aa0b4; --border: #2d3244;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 85px; min-height: 100vh; }
-    header { position: sticky; top: 0; z-index: 50; background: rgba(15,17,23,0.95); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    header { position: sticky; top: 0; z-index: 50; background: #0f1117; border-bottom: 1px solid var(--border); padding: 12px 16px; }
     .top-nav { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
     .top-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 10px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .top-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -31,7 +30,7 @@
     .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
     .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; z-index: 60; background: #1a1d27; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
     .add-btn { width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff; border: none; font-size: 32px; cursor: pointer; transform: translateY(-10px); }
-    .account-btn { position: absolute; right: 16px; bottom: 13px; background: var(--surface-hover); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .account-btn { position: absolute; right: 16px; bottom: 13px; background: var(--hover); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .modal { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); overflow-y: auto; padding: 16px; }
     .modal.open { display: block; }
     .modal-inner { max-width: 820px; margin: 0 auto; padding-bottom: 40px; }
@@ -44,7 +43,7 @@
     .creator-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 18px; }
     .creator-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .vote-row { display: flex; gap: 12px; margin-top: 14px; }
-    .vote-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-hover); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .vote-btn { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--hover); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .form-control { width: 100%; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 15px; }
@@ -58,12 +57,16 @@
       <button class="top-btn" onclick="switchTab('search')" id="tab-search">🔍 Поиск</button>
     </nav>
   </header>
-  <main id="app-content"><p style="text-align:center;color:#9aa0b4;padding:30px;">Загрузка игр VEXORA...</p></main>
+
+  <main id="app-content"><p style="text-align:center;color:#9aa0b4;padding:30px;">Загрузка VEXORA...</p></main>
+
   <div class="bottom-bar">
     <button class="add-btn" onclick="handleAddClick()">+</button>
     <button class="account-btn" onclick="handleAccountClick()">👤 <span id="nav-username">Войти</span></button>
   </div>
+
   <div class="modal" id="game-modal"><div class="modal-inner" id="game-modal-body"></div></div>
+
   <div class="modal" id="add-modal">
     <div class="modal-inner">
       <button class="close-btn" onclick="closeModal('add-modal')">← Назад</button>
@@ -75,6 +78,7 @@
       <button class="btn-download" id="publish-btn" style="width:100%;" onclick="submitNewGame()">Опубликовать игру</button>
     </div>
   </div>
+
   <div class="modal" id="auth-modal">
     <div class="modal-inner">
       <button class="close-btn" onclick="closeModal('auth-modal')">← Назад</button>
@@ -89,17 +93,26 @@
       <button class="close-btn" id="auth-toggle-btn" style="width:100%;" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
     </div>
   </div>
+
   <div class="modal" id="profile-modal"><div class="modal-inner" id="profile-modal-body"></div></div>
+
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_EZ8FYBzc2iSaq39CesMDCQ_ju1UcW2T';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { lock: async (name, acquireTimeout, fn) => await fn() }
-    });
+    let db = null, currentUser = null, currentProfile = null, allGames = [], allProfiles = [], activeTab = 'all', isRegisterMode = false;
 
-    let currentUser = null, currentProfile = null, allGames = [], allProfiles = [], activeTab = 'all', isRegisterMode = false;
+    function loadSdkAndStart() {
+      const s = document.createElement('script');
+      s.src = ['https://', 'cdn.jsdelivr.net', '/npm/@supabase/supabase-js@2'].join('');
+      s.onload = startApp;
+      s.onerror = () => { render(); };
+      document.head.appendChild(s);
+    }
 
-    async function init() {
+    async function startApp() {
+      const url = ['https://', 'xcsnakofbwhckrqrzvma', '.supabase.co'].join('');
+      const key = 'sb_publishable_EZ8FYBzc2iSaq39CesMDCQ_ju1UcW2T';
+      db = window.supabase.createClient(url, key, {
+        auth: { lock: async (n, t, fn) => await fn() }
+      });
       try {
         const { data } = await db.auth.getSession();
         if (data && data.session) { currentUser = data.session.user; await loadMyProfile(); }
@@ -113,6 +126,7 @@
     }
 
     async function loadData() {
+      if (!db) { render(); return; }
       try {
         const { data: g } = await db.from('games').select('*').order('created_at', { ascending: false });
         const { data: p } = await db.from('profiles').select('*');
@@ -131,119 +145,105 @@
     function render() {
       const c = document.getElementById('app-content');
       if (activeTab === 'all') {
-        c.innerHTML = `<h2 class="section-title">🎮 Все игры (${allGames.length})</h2>` +
-          (allGames.length ? `<div class="games-grid">${allGames.map(renderGameCard).join('')}</div>` : `<p style="color:#9aa0b4;padding:20px 0;">Пока игр нет. Нажми <b>+</b> внизу, чтобы выложить первую игру!</p>`);
-      } else if (activeTab === 'vexora') {
-        const vg = allGames.filter(g => g.is_vexora);
-        c.innerHTML = `<h2 class="section-title">⚡ Игры VEXORA (${vg.length})</h2>` +
-          (vg.length ? `<div class="games-grid">${vg.map(renderGameCard).join('')}</div>` : `<p style="color:#9aa0b4;padding:20px 0;">Здесь появятся игры от создателя VEXORA.</p>`);
-      } else {
-        c.innerHTML = `<h2 class="section-title">🔍 Поиск</h2><input class="search-box" placeholder="Название игры или ник автора..." oninput="handleSearch(this.value)" /><div id="search-results"></div>`;
-        handleSearch('');
-      }
-    }
-
-    function renderGameCard(g) {
-      return `<div class="game-card" onclick="openGame('${g.id}')"><div class="game-cover">${g.emoji || '🕹️'}</div><div class="game-info">${g.is_vexora ? '<span class="badge-vexora">⚡ VEXORA</span>' : ''}<div class="game-title">${g.title}</div><div class="game-author">${g.author_name} • 👍 ${g.likes || 0}</div></div></div>`;
-    }
-
-    function handleSearch(q) {
-      q = q.trim().toLowerCase();
-      const mu = allProfiles.filter(u => u.username.toLowerCase().includes(q));
-      const mg = allGames.filter(g => g.title.toLowerCase().includes(q));
-      let html = '';
-      if (q && mu.length) {
-        html += mu.map(u => `<div class="author-card" onclick="openProfile('${u.id}')"><div style="display:flex;align-items:center;gap:12px;"><div class="avatar">${u.username[0].toUpperCase()}</div><b>${u.username}</b></div><span>→</span></div>`).join('');
-      }
-      html += `<div class="games-grid">${mg.map(renderGameCard).join('')}</div>`;
-      document.getElementById('search-results').innerHTML = html;
-    }
-
-    function openGame(id) {
-      const g = allGames.find(x => x.id === id);
-      if (!g) return;
-      document.getElementById('game-modal-body').innerHTML = `<button class="close-btn" onclick="closeModal('game-modal')">← Назад</button><h2 style="margin-bottom:12px;">${g.emoji || '🕹️'} ${g.title}</h2><div class="game-frame-wrap"><iframe id="active-game-iframe" src="${g.html_url}" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe></div><div class="action-row"><a class="btn-download" href="${g.html_url}" download="${g.title}.html" target="_blank">⬇ Скачать игру (.html)</a><button class="btn-fullscreen" onclick="document.getElementById('active-game-iframe').requestFullscreen()">⛶ На весь экран</button></div><p style="color:var(--muted);line-height:1.5;">${g.description || ''}</p><div class="creator-box"><div class="creator-header"><div style="display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="closeModal('game-modal');openProfile('${g.author_id}')"><div class="avatar">${g.author_name[0].toUpperCase()}</div><div><b>${g.author_name}</b></div></div><button class="close-btn" style="margin:0;" onclick="closeModal('game-modal');openProfile('${g.author_id}')">Все игры автора →</button></div><div class="vote-row"><button class="vote-btn" onclick="voteGame('${g.id}','likes')">👍 Лайк (${g.likes || 0})</button><button class="vote-btn" onclick="voteGame('${g.id}','dislikes')">👎 Дизлайк (${g.dislikes || 0})</button></div></div>`;
-      document.getElementById('game-modal').classList.add('open');
-    }
-
-    async function voteGame(id, field) {
-      const g = allGames.find(x => x.id === id);
-      await db.from('games').update({ [field]: (g[field] || 0) + 1 }).eq('id', id);
-      await loadData(); openGame(id);
-    }
-
-    function openProfile(uid) {
-      const u = allProfiles.find(x => x.id === uid) || { username: 'Автор', bio: '' };
-      const ug = allGames.filter(g => g.author_id === uid);
-      document.getElementById('profile-modal-body').innerHTML = `<button class="close-btn" onclick="closeModal('profile-modal')">← Назад</button><h2 style="margin-bottom:16px;">👤 ${u.username} ${u.is_vexora ? '⚡' : ''}</h2>${currentUser && currentUser.id === uid ? '<button class="close-btn" onclick="logout()">Выйти из аккаунта</button>' : ''}<div class="games-grid">${ug.map(g => `<div onclick="closeModal('profile-modal')">${renderGameCard(g)}</div>`).join('')}</div>`;
-      document.getElementById('profile-modal').classList.add('open');
-    }
-
-    function handleAddClick() {
-      if (!currentUser) { document.getElementById('auth-modal').classList.add('open'); return; }
-      document.getElementById('add-modal').classList.add('open');
-    }
-
-    function handleAccountClick() {
-      if (!currentUser) document.getElementById('auth-modal').classList.add('open');
-      else openProfile(currentUser.id);
-    }
-
-    function toggleAuthMode() {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById('reg-username-group').style.display = isRegisterMode ? 'block' : 'none';
-      document.getElementById('auth-title').textContent = isRegisterMode ? '✨ Регистрация в VEXORA' : '👤 Вход в VEXORA';
-      document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Создать аккаунт' : 'Войти';
-      document.getElementById('auth-toggle-btn').textContent = isRegisterMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
-    }
-
-    async function submitAuth() {
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value.trim();
-      const username = document.getElementById('auth-username').value.trim();
-      if (!email || !password) return alert('Введи почту и пароль!');
-      if (isRegisterMode) {
-        if (!username) return alert('Введи никнейм!');
-        const { data, error } = await db.auth.signUp({ email, password });
-        if (error) return alert(error.message);
-        const isV = username.toUpperCase() === 'VEXORA';
-        await db.from('profiles').insert({ id: data.user.id, username, is_vexora: isV });
-        currentUser = data.user; await loadMyProfile(); await loadData(); closeModal('auth-modal');
-      } else {
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error) return alert(error.message);
-        currentUser = data.user; await loadMyProfile(); closeModal('auth-modal');
-      }
-    }
-
-    async function logout() {
-      await db.auth.signOut(); currentUser = null; currentProfile = null;
-      document.getElementById('nav-username').textContent = 'Войти'; closeModal('profile-modal');
-    }
-
-    async function submitNewGame() {
-      const title = document.getElementById('new-title').value.trim();
-      const description = document.getElementById('new-desc').value.trim();
-      const emoji = document.getElementById('new-emoji').value.trim() || '🕹️';
-      const file = document.getElementById('new-html-file').files[0];
-      if (!title || !file) return alert('Укажи название и выбери .html файл!');
-      const btn = document.getElementById('publish-btn');
-      btn.textContent = 'Загрузка...'; btn.disabled = true;
-      const path = `${currentUser.id}/${Date.now()}.html`;
-      const { error: upErr } = await db.storage.from('game-files').upload(path, file, { contentType: 'text/html' });
-      if (upErr) { btn.textContent = 'Опубликовать игру'; btn.disabled = false; return alert(upErr.message); }
-      const { data: uData } = db.storage.from('game-files').getPublicUrl(path);
-      await db.from('games').insert({
-        title, description, emoji, html_url: uData.publicUrl,
-        author_id: currentUser.id, author_name: currentProfile ? currentProfile.username : 'Игрок',
-        is_vexora: currentProfile ? currentProfile.is_vexora : false
-      });
-      btn.textContent = 'Опубликовать игру'; btn.disabled = false;
-      closeModal('add-modal'); await loadData();
-    }
-
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    init();
-  </script>
-</body>
-</html>
+c.innerHTML = <h2 class="section-title">🎮 Все игры (${allGames.length})</h2> +
+(allGames.length ? <div class="games-grid">${allGames.map(renderGameCard).join('')}</div> : <p style="color:#9aa0b4;padding:20px 0;">Пока игр нет. Нажми <b>+</b> внизу, чтобы выложить первую игру!</p>);
+} else if (activeTab === 'vexora') {
+const vg = allGames.filter(g => g.is_vexora);
+c.innerHTML = <h2 class="section-title">⚡ Игры VEXORA (${vg.length})</h2> +
+(vg.length ? <div class="games-grid">${vg.map(renderGameCard).join('')}</div> : <p style="color:#9aa0b4;padding:20px 0;">Здесь появятся игры от создателя VEXORA.</p>);
+} else {
+c.innerHTML = <h2 class="section-title">🔍 Поиск</h2><input class="search-box" placeholder="Название игры или ник автора..." oninput="handleSearch(this.value)" /><div id="search-results"></div>;
+handleSearch('');
+}
+}
+function renderGameCard(g) {
+return <div class="game-card" onclick="openGame('${g.id}')"><div class="game-cover">${g.emoji || '🕹️'}</div><div class="game-info">${g.is_vexora ? '<span class="badge-vexora">⚡ VEXORA</span>' : ''}<div class="game-title">${g.title}</div><div class="game-author">${g.author_name} • 👍 ${g.likes || 0}</div></div></div>;
+}
+function handleSearch(q) {
+q = q.trim().toLowerCase();
+const mu = allProfiles.filter(u => u.username.toLowerCase().includes(q));
+const mg = allGames.filter(g => g.title.toLowerCase().includes(q));
+let html = '';
+if (q && mu.length) {
+html += mu.map(u => <div class="author-card" onclick="openProfile('${u.id}')"><div style="display:flex;align-items:center;gap:12px;"><div class="avatar">${u.username[0].toUpperCase()}</div><b>${u.username}</b></div><span>→</span></div>).join('');
+}
+html += <div class="games-grid">${mg.map(renderGameCard).join('')}</div>;
+document.getElementById('search-results').innerHTML = html;
+}
+function openGame(id) {
+const g = allGames.find(x => x.id === id);
+if (!g) return;
+document.getElementById('game-modal-body').innerHTML = <button class="close-btn" onclick="closeModal('game-modal')">← Назад</button><h2 style="margin-bottom:12px;">${g.emoji || '🕹️'} ${g.title}</h2><div class="game-frame-wrap"><iframe id="active-game-iframe" src="${g.html_url}" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe></div><div class="action-row"><a class="btn-download" href="${g.html_url}" download="${g.title}.html" target="_blank">⬇ Скачать игру (.html)</a><button class="btn-fullscreen" onclick="document.getElementById('active-game-iframe').requestFullscreen()">⛶ На весь экран</button></div><p style="color:var(--muted);line-height:1.5;">${g.description || ''}</p><div class="creator-box"><div class="creator-header"><div style="display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="closeModal('game-modal');openProfile('${g.author_id}')"><div class="avatar">${g.author_name[0].toUpperCase()}</div><div><b>${g.author_name}</b></div></div><button class="close-btn" style="margin:0;" onclick="closeModal('game-modal');openProfile('${g.author_id}')">Все игры автора →</button></div><div class="vote-row"><button class="vote-btn" onclick="voteGame('${g.id}','likes')">👍 Лайк (${g.likes || 0})</button><button class="vote-btn" onclick="voteGame('${g.id}','dislikes')">👎 Дизлайк (${g.dislikes || 0})</button></div></div>;
+document.getElementById('game-modal').classList.add('open');
+}
+async function voteGame(id, field) {
+const g = allGames.find(x => x.id === id);
+await db.from('games').update({ [field]: (g[field] || 0) + 1 }).eq('id', id);
+await loadData(); openGame(id);
+}
+function openProfile(uid) {
+const u = allProfiles.find(x => x.id === uid) || { username: 'Автор', bio: '' };
+const ug = allGames.filter(g => g.author_id === uid);
+document.getElementById('profile-modal-body').innerHTML = <button class="close-btn" onclick="closeModal('profile-modal')">← Назад</button><h2 style="margin-bottom:16px;">👤 ${u.username} ${u.is_vexora ? '⚡' : ''}</h2>${currentUser && currentUser.id === uid ? '<button class="close-btn" onclick="logout()">Выйти из аккаунта</button>' : ''}<div class="games-grid">${ug.map(g => ${renderGameCard(g)}).join('')}</div>;
+document.getElementById('profile-modal').classList.add('open');
+}
+function handleAddClick() {
+if (!currentUser) { document.getElementById('auth-modal').classList.add('open'); return; }
+document.getElementById('add-modal').classList.add('open');
+}
+function handleAccountClick() {
+if (!currentUser) document.getElementById('auth-modal').classList.add('open');
+else openProfile(currentUser.id);
+}
+function toggleAuthMode() {
+isRegisterMode = !isRegisterMode;
+document.getElementById('reg-username-group').style.display = isRegisterMode ? 'block' : 'none';
+document.getElementById('auth-title').textContent = isRegisterMode ? '✨ Регистрация в VEXORA' : '👤 Вход в VEXORA';
+document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Создать аккаунт' : 'Войти';
+document.getElementById('auth-toggle-btn').textContent = isRegisterMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+}
+async function submitAuth() {
+if (!db) return alert('База данных загружается, подожди секунду');
+const email = document.getElementById('auth-email').value.trim();
+const password = document.getElementById('auth-password').value.trim();
+const username = document.getElementById('auth-username').value.trim();
+if (!email || !password) return alert('Введи почту и пароль!');
+if (isRegisterMode) {
+if (!username) return alert('Введи никнейм!');
+const { data, error } = await db.auth.signUp({ email, password });
+if (error) return alert(error.message);
+const isV = username.toUpperCase() === 'VEXORA';
+await db.from('profiles').insert({ id: data.user.id, username, is_vexora: isV });
+currentUser = data.user; await loadMyProfile(); await loadData(); closeModal('auth-modal');
+} else {
+const { data, error } = await db.auth.signInWithPassword({ email, password });
+if (error) return alert(error.message);
+currentUser = data.user; await loadMyProfile(); closeModal('auth-modal');
+}
+}
+async function logout() {
+await db.auth.signOut(); currentUser = null; currentProfile = null;
+document.getElementById('nav-username').textContent = 'Войти'; closeModal('profile-modal');
+}
+async function submitNewGame() {
+const title = document.getElementById('new-title').value.trim();
+const description = document.getElementById('new-desc').value.trim();
+const emoji = document.getElementById('new-emoji').value.trim() || '🕹️';
+const file = document.getElementById('new-html-file').files[0];
+if (!title || !file) return alert('Укажи название и выбери .html файл!');
+const btn = document.getElementById('publish-btn');
+btn.textContent = 'Загрузка...'; btn.disabled = true;
+const path = ${currentUser.id}/${Date.now()}.html;
+const { error: upErr } = await db.storage.from('game-files').upload(path, file, { contentType: 'text/html' });
+if (upErr) { btn.textContent = 'Опубликовать игру'; btn.disabled = false; return alert(upErr.message); }
+const { data: uData } = db.storage.from('game-files').getPublicUrl(path);
+await db.from('games').insert({
+title, description, emoji, html_url: uData.publicUrl,
+author_id: currentUser.id, author_name: currentProfile ? currentProfile.username : 'Игрок',
+is_vexora: currentProfile ? currentProfile.is_vexora : false
+});
+btn.textContent = 'Опубликовать игру'; btn.disabled = false;
+closeModal('add-modal'); await loadData();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+loadSdkAndStart();
