@@ -21,7 +21,8 @@
     main { max-width:800px; margin:0 auto; padding:16px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; }
-    .cover { height:95px; background:#242836; display:flex; align-items:center; justify-content:center; font-size:40px; }
+    .cover { height:105px; background:#242836; display:flex; align-items:center; justify-content:center; font-size:40px; overflow:hidden; position:relative; }
+    .cover img { width:100%; height:100%; object-fit:cover; display:block; }
     .info { padding:10px; }
     .badge { background:rgba(108,92,231,0.3); color:#a29bfe; font-size:10px; padding:2px 6px; border-radius:5px; }
     .badge-pc { background:rgba(0,184,148,0.25); color:#55efc4; font-size:10px; padding:2px 6px; border-radius:5px; margin-left:4px; }
@@ -35,6 +36,7 @@
     .btn-red { display:block; width:100%; background:rgba(255,118,117,0.15); color:var(--red); border:1px solid var(--red); padding:12px; border-radius:12px; font-size:15px; font-weight:700; text-align:center; margin:8px 0; cursor:pointer; }
     .btn-pwa { display:block; width:100%; background:var(--btn); color:#fff; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:700; text-align:center; margin-bottom:10px; cursor:pointer; }
     input, textarea, select { width:100%; padding:12px; border-radius:10px; background:var(--card); border:1px solid var(--border); color:#fff; margin-bottom:12px; font-size:15px; }
+    label.lbl { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
     iframe { width:100%; height:380px; border:1px solid var(--border); border-radius:12px; background:#000; }
     .box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-top:16px; }
     .votes { display:flex; gap:10px; margin-top:12px; }
@@ -68,13 +70,16 @@
     <h2 style="margin-bottom:12px;">➕ Новая игра</h2>
     <input id="g-title" placeholder="Название игры" />
     <textarea id="g-desc" placeholder="Описание игры"></textarea>
-    <input id="g-emoji" value="🍉" placeholder="Эмодзи обложки" />
+    <label class="lbl">🖼️ Картинка обложки (необязательно, заменит эмодзи):</label>
+    <input type="file" id="g-img" accept="image/*" />
+    <input id="g-emoji" value="🍉" placeholder="Эмодзи обложки (если нет картинки)" />
     <div id="g-plat-box" style="display:none;">
       <select id="g-plat">
         <option value="phone">📱 Игры для телефона</option>
         <option value="pc">🖥️ Игры на ПК</option>
       </select>
     </div>
+    <label class="lbl">🕹️ Файл игры (.html):</label>
     <input type="file" id="g-file" accept=".html,.htm" />
     <button class="btn-green" id="g-btn" onclick="addGame()">Опубликовать</button>
   </div>
@@ -85,6 +90,8 @@
     <input type="hidden" id="e-id" />
     <input id="e-title" placeholder="Название игры" />
     <textarea id="e-desc" placeholder="Описание игры"></textarea>
+    <label class="lbl">🖼️ Новая картинка обложки (оставь пустым, чтобы оставить старую):</label>
+    <input type="file" id="e-img" accept="image/*" />
     <input id="e-emoji" placeholder="Эмодзи обложки" />
     <div id="e-plat-box" style="display:none;">
       <select id="e-plat">
@@ -92,7 +99,7 @@
         <option value="pc">🖥️ Игры на ПК</option>
       </select>
     </div>
-    <p style="font-size:13px;color:#9aa0b4;margin-bottom:6px;">Новый .html файл (оставь пустым, если не меняешь код игры):</p>
+    <label class="lbl">🕹️ Новый .html файл (оставь пустым, если не меняешь код игры):</label>
     <input type="file" id="e-file" accept=".html,.htm" />
     <button class="btn-green" id="e-btn" onclick="saveEdit()">Сохранить обновление</button>
   </div>
@@ -192,7 +199,8 @@
     function card(g) {
       const platBadge = (g.is_vexora && g.platform === 'pc') ? `<span class="badge-pc">🖥️ ПК</span>` :
                         (g.is_vexora) ? `<span class="badge-pc">📱 Телефон</span>` : '';
-      return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${g.emoji||'🕹️'}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
+      const coverContent = g.cover_url ? `<img src="${g.cover_url}" alt="${g.title}" />` : (g.emoji || '🕹️');
+      return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${coverContent}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
     }
 
     function search(q) {
@@ -206,8 +214,12 @@
 
     function setPwaMeta(g) {
       document.getElementById('page-title').textContent = g.title;
-      const svg = `<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#1a1d27"/><text x="50" y="68" font-size="56" text-anchor="middle">${g.emoji||'🕹️'}</text></svg>`;
-      document.getElementById('app-icon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      if (g.cover_url) {
+        document.getElementById('app-icon').href = g.cover_url;
+      } else {
+        const svg = `<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#1a1d27"/><text x="50" y="68" font-size="56" text-anchor="middle">${g.emoji||'🕹️'}</text></svg>`;
+        document.getElementById('app-icon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      }
       history.replaceState(null, '', '?play=' + g.id);
     }
 
@@ -224,16 +236,20 @@
         </div>
       ` : '';
 
+      const titleIcon = g.cover_url
+        ? `<img src="${g.cover_url}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;" />`
+        : `${g.emoji||'🕹️'} `;
+
       const m = document.getElementById('m-game');
       m.innerHTML = `<button class="btn" onclick="history.replaceState(null,'',location.pathname);document.getElementById('page-title').textContent='VEXORA — Игры';closeM('m-game')">← Назад</button>
-        <h2 style="margin-bottom:10px;">${g.emoji||'🕹️'} ${g.title}</h2>
+        <h2 style="margin-bottom:10px;display:flex;align-items:center;">${titleIcon}<span>${g.title}</span></h2>
         <div id="ifr-box" style="height:380px;background:#000;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#9aa0b4;">Загрузка игры...</div>
         <button class="btn-pwa" onclick="document.getElementById('pwa-tip').style.display='block'">📲 Установить как приложение на телефон</button>
         <div class="pwa-tip" id="pwa-tip">
           <b>Как добавить «${g.title}» на рабочий стол:</b><br>
           1. Нажми внизу экрана Safari кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх ⬆️).<br>
           2. Пролистай вниз и нажми <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.<br>
-          Игра появится на рабочем столе как отдельное приложение с иконкой <b>${g.emoji||'🕹️'}</b>!
+          Игра появится на рабочем столе как отдельное приложение с твоей обложкой!
         </div>
         <button class="btn-green" id="dl-btn">⬇ Скачать файл игры (.html)</button>
         <button class="btn" style="width:100%;" onclick="document.getElementById('ifr')?.requestFullscreen()">⛶ На весь экран</button>
@@ -267,6 +283,20 @@
         a.click();
       };
     }
+
+    async function uploadCover(imgFile) {
+      if (!imgFile) return null;
+      const ext = (imgFile.name.split('.').pop() || 'png').toLowerCase();
+      const path = `${user.id}/covers/${Date.now()}.${ext}`;
+      const { error } = await db.storage.from('game-files').upload(path, imgFile, { contentType: imgFile.type });
+      if (error) {
+        alert('Ошибка загрузки картинки: ' + error.message);
+        return null;
+      }
+      const { data } = db.storage.from('game-files').getPublicUrl(path);
+      return data.publicUrl;
+    }
+
     function openEdit(id) {
       const g = games.find(x => x.id === id);
       if (!g) return;
@@ -274,6 +304,7 @@
       document.getElementById('e-title').value = g.title;
       document.getElementById('e-desc').value = g.description || '';
       document.getElementById('e-emoji').value = g.emoji || '🕹️';
+      document.getElementById('e-img').value = '';
       document.getElementById('e-file').value = '';
       
       const admin = isVexoraAdmin();
@@ -290,11 +321,18 @@
       const title = document.getElementById('e-title').value.trim();
       const description = document.getElementById('e-desc').value.trim();
       const emoji = document.getElementById('e-emoji').value.trim() || '🕹️';
+      const imgFile = document.getElementById('e-img').files[0];
       const file = document.getElementById('e-file').files[0];
       if (!title) return alert('Введи название игры!');
 
       const btn = document.getElementById('e-btn');
       btn.textContent = 'Сохранение...'; btn.disabled = true;
+
+      let cover_url = g.cover_url || null;
+      if (imgFile) {
+        const uploadedImg = await uploadCover(imgFile);
+        if (uploadedImg) cover_url = uploadedImg;
+      }
 
       let html_url = g.html_url;
       if (file) {
@@ -305,7 +343,7 @@
         html_url = u.publicUrl;
       }
 
-      const updates = { title, description, emoji, html_url };
+      const updates = { title, description, emoji, cover_url, html_url };
       if (isVexoraAdmin() && g.is_vexora) {
         updates.platform = document.getElementById('e-plat').value;
       }
@@ -328,17 +366,22 @@
       const { error } = await db.from('games').delete().eq('id', id);
       if (error) return alert('Ошибка удаления: ' + error.message);
 
+      const toRemove = [];
       if (g.html_url && g.html_url.includes('/game-files/')) {
-        const filePath = g.html_url.split('/game-files/')[1];
-        if (filePath) await db.storage.from('game-files').remove([decodeURIComponent(filePath)]);
+        const p1 = g.html_url.split('/game-files/')[1];
+        if (p1) toRemove.push(decodeURIComponent(p1));
       }
+      if (g.cover_url && g.cover_url.includes('/game-files/')) {
+        const p2 = g.cover_url.split('/game-files/')[1];
+        if (p2) toRemove.push(decodeURIComponent(p2));
+      }
+      if (toRemove.length) await db.storage.from('game-files').remove(toRemove);
 
       history.replaceState(null, '', location.pathname);
       document.getElementById('page-title').textContent = 'VEXORA — Игры';
       closeM('m-game');
       await refresh();
     }
-
     async function vote(id, type) {
       if (!user) { alert('Войди в аккаунт, чтобы поставить оценку!'); return openM('m-auth'); }
       const g = games.find(x => x.id === id);
@@ -438,18 +481,22 @@
       const title = document.getElementById('g-title').value.trim();
       const description = document.getElementById('g-desc').value.trim();
       const emoji = document.getElementById('g-emoji').value.trim() || '🕹️';
+      const imgFile = document.getElementById('g-img').files[0];
       const admin = isVexoraAdmin();
       const platform = admin ? document.getElementById('g-plat').value : 'phone';
       const file = document.getElementById('g-file').files[0];
       if (!title || !file) return alert('Введи название и выбери .html файл!');
       const btn = document.getElementById('g-btn');
       btn.textContent = 'Загрузка...'; btn.disabled = true;
+
+      const cover_url = await uploadCover(imgFile);
+
       const path = `${user.id}/${Date.now()}.html`;
       const { error: e1 } = await db.storage.from('game-files').upload(path, file, { contentType: 'text/html' });
       if (e1) { btn.textContent = 'Опубликовать'; btn.disabled = false; return alert(e1.message); }
       const { data: u } = db.storage.from('game-files').getPublicUrl(path);
       const { error: e2 } = await db.from('games').insert({
-        title, description, emoji, html_url: u.publicUrl,
+        title, description, emoji, cover_url, html_url: u.publicUrl,
         author_id: user.id, author_name: prof.username, is_vexora: admin,
         platform
       });
