@@ -32,6 +32,7 @@
     .modal.open { display:block; }
     .btn { background:var(--card); color:#fff; border:1px solid var(--border); padding:10px 14px; border-radius:10px; font-weight:600; margin-bottom:10px; cursor:pointer; }
     .btn-green { display:block; width:100%; background:var(--green); color:#fff; border:none; padding:14px; border-radius:12px; font-size:16px; font-weight:700; text-align:center; margin:10px 0; cursor:pointer; }
+    .btn-red { display:block; width:100%; background:rgba(255,118,117,0.15); color:var(--red); border:1px solid var(--red); padding:12px; border-radius:12px; font-size:15px; font-weight:700; text-align:center; margin:8px 0; cursor:pointer; }
     .btn-pwa { display:block; width:100%; background:var(--btn); color:#fff; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:700; text-align:center; margin-bottom:10px; cursor:pointer; }
     input, textarea, select { width:100%; padding:12px; border-radius:10px; background:var(--card); border:1px solid var(--border); color:#fff; margin-bottom:12px; font-size:15px; }
     iframe { width:100%; height:380px; border:1px solid var(--border); border-radius:12px; background:#000; }
@@ -76,6 +77,24 @@
     </div>
     <input type="file" id="g-file" accept=".html,.htm" />
     <button class="btn-green" id="g-btn" onclick="addGame()">Опубликовать</button>
+  </div>
+
+  <div class="modal" id="m-edit">
+    <button class="btn" onclick="closeM('m-edit')">← Назад</button>
+    <h2 style="margin-bottom:12px;">✏️ Обновить игру</h2>
+    <input type="hidden" id="e-id" />
+    <input id="e-title" placeholder="Название игры" />
+    <textarea id="e-desc" placeholder="Описание игры"></textarea>
+    <input id="e-emoji" placeholder="Эмодзи обложки" />
+    <div id="e-plat-box" style="display:none;">
+      <select id="e-plat">
+        <option value="phone">📱 Игры для телефона</option>
+        <option value="pc">🖥️ Игры на ПК</option>
+      </select>
+    </div>
+    <p style="font-size:13px;color:#9aa0b4;margin-bottom:6px;">Новый .html файл (оставь пустым, если не меняешь код игры):</p>
+    <input type="file" id="e-file" accept=".html,.htm" />
+    <button class="btn-green" id="e-btn" onclick="saveEdit()">Сохранить обновление</button>
   </div>
 
   <div class="modal" id="m-auth">
@@ -197,6 +216,14 @@
       if (!g) return;
       setPwaMeta(g);
       const v = myVotes[id];
+      const canManage = Boolean(user && (user.id === g.author_id || isVexoraAdmin()));
+      const manageHtml = canManage ? `
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button class="btn" style="width:100%;border-color:var(--btn);color:#a29bfe;" onclick="openEdit('${g.id}')">✏️ Обновить / Редактировать игру</button>
+          <button class="btn-red" onclick="delGame('${g.id}')">🗑️ Удалить игру</button>
+        </div>
+      ` : '';
+
       const m = document.getElementById('m-game');
       m.innerHTML = `<button class="btn" onclick="history.replaceState(null,'',location.pathname);document.getElementById('page-title').textContent='VEXORA — Игры';closeM('m-game')">← Назад</button>
         <h2 style="margin-bottom:10px;">${g.emoji||'🕹️'} ${g.title}</h2>
@@ -219,6 +246,7 @@
             <button class="${v==='like'?'voted-like':''}" onclick="vote('${g.id}','like')">👍 Лайк (${g.likes||0})</button>
             <button class="${v==='dislike'?'voted-dislike':''}" onclick="vote('${g.id}','dislike')">👎 Дизлайк (${g.dislikes||0})</button>
           </div>
+          ${manageHtml}
         </div>`;
       m.classList.add('open');
 
@@ -239,6 +267,78 @@
         a.click();
       };
     }
+    function openEdit(id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById('e-id').value = g.id;
+      document.getElementById('e-title').value = g.title;
+      document.getElementById('e-desc').value = g.description || '';
+      document.getElementById('e-emoji').value = g.emoji || '🕹️';
+      document.getElementById('e-file').value = '';
+      
+      const admin = isVexoraAdmin();
+      document.getElementById('e-plat-box').style.display = (admin && g.is_vexora) ? 'block' : 'none';
+      document.getElementById('e-plat').value = g.platform === 'pc' ? 'pc' : 'phone';
+      openM('m-edit');
+    }
+
+    async function saveEdit() {
+      const id = document.getElementById('e-id').value;
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+
+      const title = document.getElementById('e-title').value.trim();
+      const description = document.getElementById('e-desc').value.trim();
+      const emoji = document.getElementById('e-emoji').value.trim() || '🕹️';
+      const file = document.getElementById('e-file').files[0];
+      if (!title) return alert('Введи название игры!');
+
+      const btn = document.getElementById('e-btn');
+      btn.textContent = 'Сохранение...'; btn.disabled = true;
+
+      let html_url = g.html_url;
+      if (file) {
+        const path = `${user.id}/${Date.now()}.html`;
+        const { error: e1 } = await db.storage.from('game-files').upload(path, file, { contentType: 'text/html' });
+        if (e1) { btn.textContent = 'Сохранить обновление'; btn.disabled = false; return alert(e1.message); }
+        const { data: u } = db.storage.from('game-files').getPublicUrl(path);
+        html_url = u.publicUrl;
+      }
+
+      const updates = { title, description, emoji, html_url };
+      if (isVexoraAdmin() && g.is_vexora) {
+        updates.platform = document.getElementById('e-plat').value;
+      }
+
+      const { error: e2 } = await db.from('games').update(updates).eq('id', id);
+      btn.textContent = 'Сохранить обновление'; btn.disabled = false;
+      if (e2) return alert(e2.message);
+
+      closeM('m-edit');
+      await refresh();
+      showGame(id);
+    }
+
+    async function delGame(id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      if (!confirm(`Точно удалить игру «${g.title}»? Это действие нельзя отменить.`)) return;
+
+      await db.from('game_votes').delete().eq('game_id', id);
+      const { error } = await db.from('games').delete().eq('id', id);
+      if (error) return alert('Ошибка удаления: ' + error.message);
+
+      if (g.html_url && g.html_url.includes('/game-files/')) {
+        const filePath = g.html_url.split('/game-files/')[1];
+        if (filePath) await db.storage.from('game-files').remove([decodeURIComponent(filePath)]);
+      }
+
+      history.replaceState(null, '', location.pathname);
+      document.getElementById('page-title').textContent = 'VEXORA — Игры';
+      closeM('m-game');
+      await refresh();
+    }
+
     async function vote(id, type) {
       if (!user) { alert('Войди в аккаунт, чтобы поставить оценку!'); return openM('m-auth'); }
       const g = games.find(x => x.id === id);
