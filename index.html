@@ -15,8 +15,8 @@
     .nav { display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:6px; max-width:800px; margin:0 auto; }
     .nav button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 4px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
     .nav button.active { background:var(--btn); color:#fff; border-color:var(--btn); }
-    .subnav { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:6px; margin-bottom:24px; }
-    .subnav button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:9px 4px; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer; transition:0.15s; }
+    .subnav { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:24px; }
+    .subnav button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 6px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; transition:0.15s; }
     .subnav button.active { background:#242836; color:#fff; border-color:var(--btn); box-shadow:0 0 0 1px var(--btn); }
     main { max-width:800px; margin:0 auto; padding:16px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; margin-top:12px; }
@@ -70,9 +70,8 @@
     <input id="g-emoji" value="🍉" placeholder="Эмодзи обложки" />
     <div id="g-plat-box" style="display:none;">
       <select id="g-plat">
-        <option value="both">📱💻 ПК-телефон (подходит для всех)</option>
-        <option value="phone">📱 Только телефон</option>
-        <option value="pc">🖥️ ПК (сильная игра только для ПК)</option>
+        <option value="phone">📱 Игры для телефона</option>
+        <option value="pc">🖥️ Игры на ПК</option>
       </select>
     </div>
     <input type="file" id="g-file" accept=".html,.htm" />
@@ -93,7 +92,7 @@
     const OWNER_EMAIL = 'vanapopovic385@gmail.com';
     const URL_DB = ['https://', 'xcsnakofbwhckrqrzvma', '.supabase.co'].join('');
     const KEY_DB = 'sb_publishable_EZ8FYBzc2iSaq39CesMDCQ_ju1UcW2T';
-    let db = null, user = null, prof = null, games = [], profs = [], myVotes = {}, tab = 'all', vexSub = 'all', isReg = false;
+    let db = null, user = null, prof = null, games = [], profs = [], myVotes = {}, tab = 'all', vexSub = 'phone', isReg = false;
 
     function isVexoraAdmin() {
       return Boolean(user && user.email && user.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
@@ -148,21 +147,19 @@
         app.innerHTML = `<h3>🎮 Все игры (${games.length})</h3>` + (games.length ? `<div class="grid">${games.map(card).join('')}</div>` : `<p style="color:#9aa0b4;margin-top:15px;">Пока пусто. Нажми <b>+</b> внизу!</p>`);
       } else if (tab === 'vex') {
         let vg = games.filter(x => x.is_vexora);
-        let sectionTitle = '⚡ Все игры VEXORA';
+        let sectionTitle = '📱 Игры для телефона';
         
-        if (vexSub === 'both') {
-          vg = vg.filter(x => (x.platform || 'both') === 'both' || x.platform === 'phone');
-          sectionTitle = '📱💻 Игры VEXORA (ПК и телефон)';
-        } else if (vexSub === 'pc') {
+        if (vexSub === 'pc') {
           vg = vg.filter(x => x.platform === 'pc');
-          sectionTitle = '🖥️ Игры VEXORA (Только ПК)';
+          sectionTitle = '🖥️ Игры на ПК';
+        } else {
+          vg = vg.filter(x => x.platform !== 'pc');
         }
 
         const subNavHtml = `
           <div class="subnav">
-            <button class="${vexSub==='all'?'active':''}" onclick="setVexSub('all')">🎮 Игры</button>
-            <button class="${vexSub==='both'?'active':''}" onclick="setVexSub('both')">📱💻 ПК-телефон</button>
-            <button class="${vexSub==='pc'?'active':''}" onclick="setVexSub('pc')">🖥️ ПК</button>
+            <button class="${vexSub==='phone'?'active':''}" onclick="setVexSub('phone')">📱 Игры для телефона</button>
+            <button class="${vexSub==='pc'?'active':''}" onclick="setVexSub('pc')">🖥️ Игры на ПК</button>
           </div>
         `;
 
@@ -175,7 +172,7 @@
 
     function card(g) {
       const platBadge = (g.is_vexora && g.platform === 'pc') ? `<span class="badge-pc">🖥️ ПК</span>` :
-                        (g.is_vexora && g.platform === 'phone') ? `<span class="badge-pc">📱 Телефон</span>` : '';
+                        (g.is_vexora) ? `<span class="badge-pc">📱 Телефон</span>` : '';
       return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${g.emoji||'🕹️'}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
     }
 
@@ -291,7 +288,7 @@
       if (!user) return openM('m-auth');
       const admin = isVexoraAdmin();
       document.getElementById('g-plat-box').style.display = admin ? 'block' : 'none';
-      if (!admin) document.getElementById('g-plat').value = 'both';
+      if (!admin) document.getElementById('g-plat').value = 'phone';
       openM('m-add');
     }
 
@@ -342,7 +339,7 @@
       const description = document.getElementById('g-desc').value.trim();
       const emoji = document.getElementById('g-emoji').value.trim() || '🕹️';
       const admin = isVexoraAdmin();
-      const platform = admin ? document.getElementById('g-plat').value : 'both';
+      const platform = admin ? document.getElementById('g-plat').value : 'phone';
       const file = document.getElementById('g-file').files[0];
       if (!title || !file) return alert('Введи название и выбери .html файл!');
       const btn = document.getElementById('g-btn');
