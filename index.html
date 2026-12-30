@@ -83,7 +83,6 @@
     <input type="file" id="g-file" accept=".html,.htm" />
     <button class="btn-green" id="g-btn" onclick="addGame()">Опубликовать</button>
   </div>
-
   <div class="modal" id="m-edit">
     <button class="btn" onclick="closeM('m-edit')">← Назад</button>
     <h2 style="margin-bottom:12px;">✏️ Обновить игру</h2>
@@ -155,6 +154,7 @@
       }
       draw();
     }
+
     function setTab(t) {
       tab = t;
       ['all','vex','src'].forEach(x => document.getElementById('t-'+x).classList.remove('active'));
@@ -174,7 +174,7 @@
       } else if (tab === 'vex') {
         let vg = games.filter(x => x.is_vexora);
         let sectionTitle = '📱 Игры для телефона';
-        
+
         if (vexSub === 'pc') {
           vg = vg.filter(x => x.platform === 'pc');
           sectionTitle = '🖥️ Игры на ПК';
@@ -195,12 +195,11 @@
         search('');
       }
     }
-
     function card(g) {
       const platBadge = (g.is_vexora && g.platform === 'pc') ? `<span class="badge-pc">🖥️ ПК</span>` :
                         (g.is_vexora) ? `<span class="badge-pc">📱 Телефон</span>` : '';
       const coverContent = g.cover_url ? `<img src="${g.cover_url}" alt="${g.title}" />` : (g.emoji || '🕹️');
-      return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${coverContent}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0}</div></div></div>`;
+      return `<div class="card" onclick="showGame('${g.id}')"><div class="cover">${coverContent}</div><div class="info">${g.is_vexora?'<span class="badge">⚡ VEXORA</span>':''}${platBadge}<div style="font-weight:700;margin-top:4px;">${g.title}</div><div style="font-size:12px;color:#9aa0b4;">${g.author_name} • 👍 ${g.likes||0} • ⬇ ${g.downloads||0}</div></div></div>`;
     }
 
     function search(q) {
@@ -228,6 +227,7 @@
       if (!g) return;
       setPwaMeta(g);
       const v = myVotes[id];
+      const isPc = g.platform === 'pc';
       const canManage = Boolean(user && (user.id === g.author_id || isVexoraAdmin()));
       const manageHtml = canManage ? `
         <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
@@ -240,24 +240,33 @@
         ? `<img src="${g.cover_url}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;" />`
         : `${g.emoji||'🕹️'} `;
 
+      const pwaBtnText = isPc
+        ? '🖥️ Установить как приложение на ПК'
+        : '📲 Установить как приложение на телефон';
+
+      const pwaTipHtml = isPc
+        ? `<b>Как установить «${g.title}» на компьютер (Windows / Mac):</b><br>
+           1. В браузере <b>Chrome</b> или <b>Edge</b> нажми на значок установки приложения в правой части адресной строки (монитор со стрелкой ⬇️) или нажми <b>⋮</b> (Меню) → <b>«Сохранить и поделиться»</b> → <b>«Установить страницу как приложение»</b>.<br>
+           2. Подтверди установку — игра появится в меню «Пуск» и на рабочем столе ПК как отдельная программа!`
+        : `<b>Как добавить «${g.title}» на рабочий стол:</b><br>
+           1. Нажми внизу экрана Safari кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх ⬆️).<br>
+           2. Пролистай вниз и нажми <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.<br>
+           Игра появится на рабочем столе как отдельное приложение с твоей обложкой!`;
+
       const m = document.getElementById('m-game');
       m.innerHTML = `<button class="btn" onclick="history.replaceState(null,'',location.pathname);document.getElementById('page-title').textContent='VEXORA — Игры';closeM('m-game')">← Назад</button>
         <h2 style="margin-bottom:10px;display:flex;align-items:center;">${titleIcon}<span>${g.title}</span></h2>
         <div id="ifr-box" style="height:380px;background:#000;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#9aa0b4;">Загрузка игры...</div>
-        <button class="btn-pwa" onclick="document.getElementById('pwa-tip').style.display='block'">📲 Установить как приложение на телефон</button>
-        <div class="pwa-tip" id="pwa-tip">
-          <b>Как добавить «${g.title}» на рабочий стол:</b><br>
-          1. Нажми внизу экрана Safari кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх ⬆️).<br>
-          2. Пролистай вниз и нажми <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.<br>
-          Игра появится на рабочем столе как отдельное приложение с твоей обложкой!
-        </div>
-        <button class="btn-green" id="dl-btn">⬇ Скачать файл игры (.html)</button>
+        <button class="btn-pwa" onclick="document.getElementById('pwa-tip').style.display='block'">${pwaBtnText}</button>
+        <div class="pwa-tip" id="pwa-tip">${pwaTipHtml}</div>
+        <button class="btn-green" id="dl-btn">⬇ Скачать файл игры (.html) • <span id="dl-cnt">${g.downloads||0}</span></button>
         <button class="btn" style="width:100%;" onclick="document.getElementById('ifr')?.requestFullscreen()">⛶ На весь экран</button>
         <p style="color:#9aa0b4;">${g.description||''}</p>
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="closeM('m-game');showProf('${g.author_id}')">
             <b>👤 Создатель: ${g.author_name} ${g.is_vexora?'⚡':''}</b><span style="color:#a29bfe;">Все игры →</span>
           </div>
+          <div style="font-size:13px;color:var(--muted);margin-top:8px;">📥 Всего скачиваний: <b id="dl-cnt-box" style="color:#fff;">${g.downloads||0}</b></div>
           <div class="votes">
             <button class="${v==='like'?'voted-like':''}" onclick="vote('${g.id}','like')">👍 Лайк (${g.likes||0})</button>
             <button class="${v==='dislike'?'voted-dislike':''}" onclick="vote('${g.id}','dislike')">👎 Дизлайк (${g.dislikes||0})</button>
@@ -275,12 +284,21 @@
       const frameStyle = (autoFull && isStandalone) ? 'position:fixed;inset:0;width:100vw;height:100vh;z-index:999;border:none;' : '';
       document.getElementById('ifr-box').outerHTML = `<iframe id="ifr" style="${frameStyle}" src="${blobUrl}" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>`;
 
-      document.getElementById('dl-btn').onclick = () => {
+      document.getElementById('dl-btn').onclick = async () => {
         const dlBlob = new Blob([code], { type: 'application/octet-stream' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(dlBlob);
         a.download = g.title.replace(/\s+/g, '_') + '.html';
         a.click();
+
+        g.downloads = (g.downloads || 0) + 1;
+        const c1 = document.getElementById('dl-cnt');
+        const c2 = document.getElementById('dl-cnt-box');
+        if (c1) c1.textContent = g.downloads;
+        if (c2) c2.textContent = g.downloads;
+        draw();
+
+        await db.rpc('increment_downloads', { game_row_id: g.id });
       };
     }
 
@@ -306,7 +324,7 @@
       document.getElementById('e-emoji').value = g.emoji || '🕹️';
       document.getElementById('e-img').value = '';
       document.getElementById('e-file').value = '';
-      
+
       const admin = isVexoraAdmin();
       document.getElementById('e-plat-box').style.display = (admin && g.is_vexora) ? 'block' : 'none';
       document.getElementById('e-plat').value = g.platform === 'pc' ? 'pc' : 'phone';
@@ -382,6 +400,7 @@
       closeM('m-game');
       await refresh();
     }
+
     async function vote(id, type) {
       if (!user) { alert('Войди в аккаунт, чтобы поставить оценку!'); return openM('m-auth'); }
       const g = games.find(x => x.id === id);
@@ -444,7 +463,7 @@
       document.getElementById('a-name').style.display = isReg ? 'block' : 'none';
       document.getElementById('a-head').textContent = isReg ? '✨ Регистрация' : '👤 Вход';
       document.getElementById('a-sub').textContent = isReg ? 'Создать аккаунт' : 'Войти';
-      document.getElementById('a-tog').textContent = isReg ? 'Есть аккаунт? Войти' : 'Нет аккаунта? Регистрация';
+      document.getElementById('a-tog').textContent = isReg ? 'Есть аккаунта? Войти' : 'Нет аккаунта? Регистрация';
     }
 
     async function doAuth() {
@@ -498,7 +517,7 @@
       const { error: e2 } = await db.from('games').insert({
         title, description, emoji, cover_url, html_url: u.publicUrl,
         author_id: user.id, author_name: prof.username, is_vexora: admin,
-        platform
+        platform, downloads: 0
       });
       btn.textContent = 'Опубликовать'; btn.disabled = false;
       if (e2) return alert(e2.message);
