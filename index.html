@@ -285,12 +285,6 @@
       document.getElementById('ifr-box').outerHTML = `<iframe id="ifr" style="${frameStyle}" src="${blobUrl}" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>`;
 
       document.getElementById('dl-btn').onclick = async () => {
-        const dlBlob = new Blob([code], { type: 'application/octet-stream' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(dlBlob);
-        a.download = g.title.replace(/\s+/g, '_') + '.html';
-        a.click();
-
         g.downloads = (g.downloads || 0) + 1;
         const c1 = document.getElementById('dl-cnt');
         const c2 = document.getElementById('dl-cnt-box');
@@ -298,7 +292,14 @@
         if (c2) c2.textContent = g.downloads;
         draw();
 
-        await db.rpc('increment_downloads', { game_row_id: g.id });
+        const { error } = await db.rpc('increment_downloads', { game_row_id: g.id });
+        if (error) alert('Ошибка счетчика: ' + error.message);
+
+        const dlBlob = new Blob([code], { type: 'application/octet-stream' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(dlBlob);
+        a.download = g.title.replace(/\s+/g, '_') + '.html';
+        a.click();
       };
     }
 
@@ -463,7 +464,7 @@
       document.getElementById('a-name').style.display = isReg ? 'block' : 'none';
       document.getElementById('a-head').textContent = isReg ? '✨ Регистрация' : '👤 Вход';
       document.getElementById('a-sub').textContent = isReg ? 'Создать аккаунт' : 'Войти';
-      document.getElementById('a-tog').textContent = isReg ? 'Есть аккаунта? Войти' : 'Нет аккаунта? Регистрация';
+      document.getElementById('a-tog').textContent = isReg ? 'Есть аккаунт? Войти' : 'Нет аккаунта? Регистрация';
     }
 
     async function doAuth() {
